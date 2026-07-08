@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Sorry Heart</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:#000;
+}
+
+canvas{
+  display:block;
+}
+</style>
+
+</head>
+
+<body>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+75,
+innerWidth/innerHeight,
+0.1,
+1000
+);
+
+camera.position.z = 80;
+
+
+const renderer = new THREE.WebGLRenderer({
+antialias:true
+});
+
+renderer.setSize(
+innerWidth,
+innerHeight
+);
+
+document.body.appendChild(renderer.domElement);
+
+
+
+// إنشاء القلب بالنقط
+let geometry = new THREE.BufferGeometry();
+let positions = [];
+
+for(let i=0;i<5000;i++){
+
+let t = Math.random()*Math.PI*2;
+
+let x = 16 * Math.pow(Math.sin(t),3);
+
+let y =
+13*Math.cos(t)
+-5*Math.cos(2*t)
+-2*Math.cos(3*t)
+-Math.cos(4*t);
+
+
+// توزيع النقط
+x += (Math.random()-0.5)*3;
+y += (Math.random()-0.5)*3;
+
+
+positions.push(
+x,
+y,
+(Math.random()-0.5)*20
+);
+
+}
+
+
+geometry.setAttribute(
+"position",
+new THREE.Float32BufferAttribute(
+positions,3
+)
+);
+
+
+
+let material = new THREE.PointsMaterial({
+
+color:0xff1493,
+size:0.25
+
+});
+
+
+let heart = new THREE.Points(
+geometry,
+material
+);
+
+
+scene.add(heart);
+
+
+
+
+
+// كتابة I'm so sorry
+
+let textCanvas = document.createElement("canvas");
+
+textCanvas.width = 600;
+textCanvas.height = 120;
+
+
+let textCtx = textCanvas.getContext("2d");
+
+
+textCtx.font = "bold 70px Arial";
+textCtx.fillStyle = "#ff69b4";
+textCtx.textAlign = "center";
+
+
+textCtx.fillText(
+"I'm so sorry",
+300,
+80
+);
+
+
+
+let textTexture = new THREE.CanvasTexture(
+textCanvas
+);
+
+
+
+let sorryText = new THREE.Sprite(
+new THREE.SpriteMaterial({
+
+map:textTexture,
+transparent:true
+
+})
+);
+
+
+
+sorryText.position.set(
+0,
+-25,
+0
+);
+
+
+sorryText.scale.set(
+18,
+4,
+1
+);
+
+
+scene.add(sorryText);
+
+
+
+
+
+let clock = new THREE.Clock();
+
+
+
+function animate(){
+
+requestAnimationFrame(animate);
+
+
+let time = clock.getElapsedTime();
+
+
+
+// نبض القلب
+heart.scale.set(
+
+1 + Math.sin(time*3)*0.05,
+
+1 + Math.sin(time*3)*0.05,
+
+1
+
+);
+
+
+
+// دوران القلب
+heart.rotation.y +=0.01;
+
+
+
+// دوران الكلام مع القلب
+sorryText.rotation.y = heart.rotation.y;
+
+
+
+// نبض الكلام
+sorryText.scale.set(
+
+18 + Math.sin(time*3)*0.4,
+
+4 + Math.sin(time*3)*0.15,
+
+1
+
+);
+
+
+
+renderer.render(
+scene,
+camera
+);
+
+}
+
+
+animate();
+
+
+
+
+
+window.onresize=()=>{
+
+camera.aspect =
+innerWidth/innerHeight;
+
+camera.updateProjectionMatrix();
+
+
+renderer.setSize(
+innerWidth,
+innerHeight
+);
+
+}
+
+
+</script>
+
+</body>
+</html>
